@@ -73,6 +73,11 @@
       (is (= {:status "Upcoming" :winner nil :method nil :duration nil :scores nil}
              (select-keys (parse/fight-summary upcoming) [:status :winner :method :duration :scores]))))))
 
+(deftest finished-test
+  (is (parse/finished? event))
+  (is (not (parse/finished? (assoc-in event [:LiveEventDetail :Status] "Upcoming"))))
+  (is (not (parse/finished? {:LiveEventDetail {}}))))
+
 (deftest clock->seconds-test
   (is (= 0 (parse/clock->seconds "0:00")))
   (is (= 294 (parse/clock->seconds "4:54")))

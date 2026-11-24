@@ -7,7 +7,7 @@
   [dir id]
   (let [body  (api/fetch-event-json id)
         event (parse/json->event body)]
-    (when-not (parse/missing? event)
+    (when (parse/finished? event)
       (archive/write-json! dir id body))
     event))
 

@@ -9,6 +9,10 @@
 
 (def request-delay-ms 1000)
 
+(defn throttle!
+  []
+  (Thread/sleep request-delay-ms))
+
 (defn format-scores
   [scores]
   (str/join ", " (map (partial str/join "-") scores)))
@@ -39,10 +43,15 @@
 (defn print-events
   [from to]
   (doseq [id (range from (inc to))]
-    (println (event-line id (crawl/load-event! archive/default-dir id)))
-    (Thread/sleep request-delay-ms)))
+    (let [archived? (archive/archived? archive/default-dir id)]
+      (println (try
+                 (event-line id (crawl/load-event! archive/default-dir id))
+                 (catch Exception e
+                   (str id " error: " (ex-message e)))))
+      (when-not archived?
+        (throttle!)))))
 
 (defn -main [& [from to]]
   (if to
     (print-events (parse-long from) (parse-long to))
-    (print-event (or from default-event-id))))
+    (print-event (if from (parse-long from) default-event-id))))

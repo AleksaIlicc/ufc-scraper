@@ -12,6 +12,10 @@
   [event]
   (empty? (:LiveEventDetail event)))
 
+(defn finished?
+  [event]
+  (= "Final" (get-in event [:LiveEventDetail :Status])))
+
 (defn fighter-name
   [{{:keys [FirstName LastName]} :Name}]
   (str FirstName " " LastName))

@@ -7,11 +7,14 @@
   [dir id]
   (io/file dir (str id ".json")))
 
+(defn archived?
+  [dir id]
+  (.exists (event-file dir id)))
+
 (defn read-json
   [dir id]
-  (let [file (event-file dir id)]
-    (when (.exists file)
-      (slurp file))))
+  (when (archived? dir id)
+    (slurp (event-file dir id))))
 
 (defn write-json!
   [dir id json]
