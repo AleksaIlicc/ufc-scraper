@@ -1,23 +1,23 @@
 (ns scraper.archive
   (:require [clojure.java.io :as io]))
 
-(def default-dir "data/raw/events")
+(def events-dir "data/raw/events")
 
-(defn event-file
+(defn json-file
   [dir id]
   (io/file dir (str id ".json")))
 
 (defn archived?
   [dir id]
-  (.exists (event-file dir id)))
+  (.exists (json-file dir id)))
 
 (defn read-json
   [dir id]
   (when (archived? dir id)
-    (slurp (event-file dir id))))
+    (slurp (json-file dir id))))
 
 (defn write-json!
   [dir id json]
-  (let [file (event-file dir id)]
+  (let [file (json-file dir id)]
     (io/make-parents file)
     (spit file json)))

@@ -6,7 +6,7 @@
 (defn download!
   [dir id]
   (let [body  (api/fetch-event-json id)
-        event (parse/json->event body)]
+        event (parse/parse-json body)]
     (when (parse/finished? event)
       (archive/write-json! dir id body))
     event))
@@ -14,5 +14,5 @@
 (defn load-event!
   [dir id]
   (if-let [json (archive/read-json dir id)]
-    (parse/json->event json)
+    (parse/parse-json json)
     (download! dir id)))

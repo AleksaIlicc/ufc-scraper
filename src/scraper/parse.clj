@@ -6,7 +6,7 @@
 
 (def done-statuses #{"Final" "Over" "Canceled"})
 
-(defn json->event
+(defn parse-json
   [body]
   (json/parse-string body true))
 

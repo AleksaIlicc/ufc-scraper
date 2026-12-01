@@ -1,15 +1,19 @@
 (ns scraper.api
   (:require [clj-http.client :as http]))
 
-(def base-url "https://d29dxerjsp82wz.cloudfront.net/api/v3/event/live/")
+(def base-url "https://d29dxerjsp82wz.cloudfront.net/api/v3/")
 
 (def timeout-ms 10000)
 
 (defn event-url
   [id]
-  (str base-url id ".json"))
+  (str base-url "event/live/" id ".json"))
+
+(defn fetch-json
+  [url]
+  (:body (http/get url {:connection-timeout timeout-ms
+                        :socket-timeout     timeout-ms})))
 
 (defn fetch-event-json
   [id]
-  (:body (http/get (event-url id) {:connection-timeout timeout-ms
-                                   :socket-timeout     timeout-ms})))
+  (fetch-json (event-url id)))

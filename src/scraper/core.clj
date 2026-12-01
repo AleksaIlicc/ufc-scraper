@@ -32,7 +32,7 @@
 
 (defn print-event
   [id]
-  (let [{:keys [event start venue fights]} (parse/event-summary (crawl/load-event! archive/default-dir id))]
+  (let [{:keys [event start venue fights]} (parse/event-summary (crawl/load-event! archive/events-dir id))]
     (println "Event:" event)
     (println "Start:" start)
     (println "Venue:" venue)
@@ -43,9 +43,9 @@
 (defn print-events
   [from to]
   (doseq [id (range from (inc to))]
-    (let [archived? (archive/archived? archive/default-dir id)]
+    (let [archived? (archive/archived? archive/events-dir id)]
       (println (try
-                 (event-line id (crawl/load-event! archive/default-dir id))
+                 (event-line id (crawl/load-event! archive/events-dir id))
                  (catch Exception e
                    (str id " error: " (ex-message e)))))
       (when-not archived?
