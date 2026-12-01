@@ -4,6 +4,8 @@
 
 (def round-seconds 300)
 
+(def done-statuses #{"Final" "Over" "Canceled"})
+
 (defn json->event
   [body]
   (json/parse-string body true))
@@ -14,7 +16,7 @@
 
 (defn finished?
   [event]
-  (= "Final" (get-in event [:LiveEventDetail :Status])))
+  (contains? done-statuses (get-in event [:LiveEventDetail :Status])))
 
 (defn fighter-name
   [{{:keys [FirstName LastName]} :Name}]

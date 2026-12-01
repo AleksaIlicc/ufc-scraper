@@ -75,6 +75,8 @@
 
 (deftest finished-test
   (is (parse/finished? event))
+  (is (parse/finished? (assoc-in event [:LiveEventDetail :Status] "Over")))
+  (is (parse/finished? (assoc-in event [:LiveEventDetail :Status] "Canceled")))
   (is (not (parse/finished? (assoc-in event [:LiveEventDetail :Status] "Upcoming"))))
   (is (not (parse/finished? {:LiveEventDetail {}}))))
 
