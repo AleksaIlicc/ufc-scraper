@@ -30,6 +30,13 @@
     (let [{:keys [event start fights]} (parse/event-summary data)]
       (str id " | " event " | " start " | " (count fights) " fights"))))
 
+(defn fight-line
+  [id fight]
+  (if (parse/fight-missing? fight)
+    (str id " missing")
+    (let [{:keys [Event Fighters]} (:LiveFightDetail fight)]
+      (str id " | " (:Name Event) " | " (str/join " vs " (map parse/fighter-name Fighters))))))
+
 (defn print-event
   [id]
   (let [{:keys [event start venue fights]} (parse/event-summary (crawl/load-event! archive/events-dir id))]
@@ -51,7 +58,18 @@
       (when-not archived?
         (throttle!)))))
 
+(defn print-fights
+  []
+  (doseq [id (crawl/archived-fight-ids archive/events-dir)
+          :when (not (archive/archived? archive/fights-dir id))]
+    (println (try
+               (fight-line id (crawl/download-fight! archive/fights-dir id))
+               (catch Exception e
+                 (str id " error: " (ex-message e)))))
+    (throttle!)))
+
 (defn -main [& [from to]]
-  (if to
-    (print-events (parse-long from) (parse-long to))
-    (print-event (if from (parse-long from) default-event-id))))
+  (cond
+    (= "fights" from) (print-fights)
+    to                (print-events (parse-long from) (parse-long to))
+    :else             (print-event (if from (parse-long from) default-event-id))))

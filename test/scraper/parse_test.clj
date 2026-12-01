@@ -1,7 +1,7 @@
 (ns scraper.parse-test
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
-            [scraper.fixtures :refer [event fights-without-winner]]
+            [scraper.fixtures :refer [event fight fights-without-winner]]
             [scraper.parse :as parse]))
 
 (deftest fight-summary-real-data-test
@@ -79,6 +79,12 @@
   (is (parse/finished? (assoc-in event [:LiveEventDetail :Status] "Canceled")))
   (is (not (parse/finished? (assoc-in event [:LiveEventDetail :Status] "Upcoming"))))
   (is (not (parse/finished? {:LiveEventDetail {}}))))
+
+(deftest fight-finished-test
+  (is (parse/fight-finished? fight))
+  (is (parse/fight-finished? (assoc-in fight [:LiveFightDetail :Status] "Over")))
+  (is (not (parse/fight-finished? (assoc-in fight [:LiveFightDetail :Status] "Upcoming"))))
+  (is (not (parse/fight-finished? {:LiveFightDetail {}}))))
 
 (deftest clock->seconds-test
   (is (= 0 (parse/clock->seconds "0:00")))

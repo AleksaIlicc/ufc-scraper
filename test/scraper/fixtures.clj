@@ -12,6 +12,9 @@
 (def fights-without-winner
   (read-fixture "fights-without-winner.json"))
 
+(def fight
+  (read-fixture "fight-13063.json"))
+
 (defn with-temp-dir
   [f]
   (let [dir (io/file (System/getProperty "java.io.tmpdir") (str "scraper-test-" (random-uuid)))]

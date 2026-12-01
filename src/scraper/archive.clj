@@ -3,6 +3,8 @@
 
 (def events-dir "data/raw/events")
 
+(def fights-dir "data/raw/fights")
+
 (defn json-file
   [dir id]
   (io/file dir (str id ".json")))
@@ -21,3 +23,9 @@
   (let [file (json-file dir id)]
     (io/make-parents file)
     (spit file json)))
+
+(defn archived-ids
+  [dir]
+  (->> (.listFiles (io/file dir))
+       (keep #(some->> (.getName %) (re-matches #"(\d+)\.json") second parse-long))
+       sort))

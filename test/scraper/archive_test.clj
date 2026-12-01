@@ -14,3 +14,15 @@
         (archive/write-json! dir 1336 "{\"Name\":\"Jiří Procházka\"}")
         (is (archive/archived? dir 1336))
         (is (= "{\"Name\":\"Jiří Procházka\"}" (archive/read-json dir 1336)))))))
+
+(deftest archived-ids-test
+  (with-temp-dir
+    (fn [dir]
+      (testing "a folder that does not exist yet"
+        (is (empty? (archive/archived-ids dir))))
+
+      (testing "ids of archived files in numeric order, other files ignored"
+        (archive/write-json! dir 1336 "{}")
+        (archive/write-json! dir 2 "{}")
+        (archive/write-json! dir "notes" "{}")
+        (is (= [2 1336] (archive/archived-ids dir)))))))

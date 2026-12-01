@@ -4,9 +4,11 @@
             [scraper.api :as api]
             [scraper.archive :as archive]
             [scraper.crawl :as crawl]
-            [scraper.fixtures :refer [event with-temp-dir]]))
+            [scraper.fixtures :refer [event fight with-temp-dir]]))
 
 (def event-json (json/generate-string event))
+
+(def fight-json (json/generate-string fight))
 
 (def missing-json "{\"LiveEventDetail\":{}}")
 
@@ -42,3 +44,23 @@
             (crawl/load-event! dir 3)
             (is (nil? (archive/read-json dir 3)))
             (is (= [3 3] @requests))))))))
+
+(deftest download-fight-test
+  (with-temp-dir
+    (fn [dir]
+      (with-redefs [api/fetch-fight-json (fn [id] (if (= 2 id) "{\"LiveFightDetail\":{}}" fight-json))]
+        (testing "a finished fight is archived as is"
+          (is (= fight (crawl/download-fight! dir 13063)))
+          (is (= fight-json (archive/read-json dir 13063))))
+
+        (testing "a missing fight is not archived"
+          (is (= {:LiveFightDetail {}} (crawl/download-fight! dir 2)))
+          (is (nil? (archive/read-json dir 2))))))))
+
+(deftest archived-fight-ids-test
+  (with-temp-dir
+    (fn [dir]
+      (archive/write-json! dir 1336 event-json)
+      (let [ids (crawl/archived-fight-ids dir)]
+        (is (= 14 (count ids)))
+        (is (= 13063 (first ids)))))))

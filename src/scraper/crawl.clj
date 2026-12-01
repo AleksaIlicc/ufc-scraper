@@ -16,3 +16,16 @@
   (if-let [json (archive/read-json dir id)]
     (parse/parse-json json)
     (download! dir id)))
+
+(defn download-fight!
+  [dir id]
+  (let [body  (api/fetch-fight-json id)
+        fight (parse/parse-json body)]
+    (when (parse/fight-finished? fight)
+      (archive/write-json! dir id body))
+    fight))
+
+(defn archived-fight-ids
+  [events-dir]
+  (mapcat #(parse/fight-ids (parse/parse-json (archive/read-json events-dir %)))
+          (archive/archived-ids events-dir)))

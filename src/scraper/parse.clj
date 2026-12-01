@@ -18,6 +18,18 @@
   [event]
   (contains? done-statuses (get-in event [:LiveEventDetail :Status])))
 
+(defn fight-ids
+  [event]
+  (mapv :FightId (get-in event [:LiveEventDetail :FightCard])))
+
+(defn fight-missing?
+  [fight]
+  (empty? (:LiveFightDetail fight)))
+
+(defn fight-finished?
+  [fight]
+  (contains? done-statuses (get-in fight [:LiveFightDetail :Status])))
+
 (defn fighter-name
   [{{:keys [FirstName LastName]} :Name}]
   (str FirstName " " LastName))

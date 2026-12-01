@@ -9,6 +9,10 @@
   [id]
   (str base-url "event/live/" id ".json"))
 
+(defn fight-url
+  [id]
+  (str base-url "fight/live/" id ".json"))
+
 (defn fetch-json
   [url]
   (:body (http/get url {:connection-timeout timeout-ms
@@ -17,3 +21,7 @@
 (defn fetch-event-json
   [id]
   (fetch-json (event-url id)))
+
+(defn fetch-fight-json
+  [id]
+  (fetch-json (fight-url id)))

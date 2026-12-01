@@ -4,7 +4,7 @@
             [scraper.archive :as archive]
             [scraper.core :as core]
             [scraper.crawl :as crawl]
-            [scraper.fixtures :refer [event]]))
+            [scraper.fixtures :refer [event fight]]))
 
 (deftest format-scores-test
   (is (= "29-28, 28-29, 29-28" (core/format-scores [[29 28] [28 29] [29 28]])))
@@ -50,3 +50,31 @@
 
         (testing "pauses only after ids that were not in the archive"
           (is (= 3 @pauses)))))))
+
+(deftest fight-line-test
+  (is (= "13063 | UFC 333: Volkanovski vs. Evloev | Alexander Volkanovski vs Movsar Evloev"
+         (core/fight-line 13063 fight)))
+  (is (= "99 missing" (core/fight-line 99 {:LiveFightDetail {}}))))
+
+(deftest main-fights-test
+  (let [downloaded (atom [])
+        pauses     (atom 0)]
+    (with-redefs [core/throttle!           #(swap! pauses inc)
+                  crawl/archived-fight-ids (constantly [13063 13064 13065])
+                  archive/archived?        (fn [_ id] (= 13064 id))
+                  crawl/download-fight!    (fn [_ id]
+                                             (swap! downloaded conj id)
+                                             (if (= 13065 id)
+                                               (throw (ex-info "clj-http: status 503" {:status 503}))
+                                               fight))]
+      (let [output (with-out-str (core/-main "fights"))]
+        (testing "downloads only fights that are not archived yet"
+          (is (= [13063 13065] @downloaded)))
+
+        (testing "one line per downloaded fight, with the error for a failed request"
+          (is (= ["13063 | UFC 333: Volkanovski vs. Evloev | Alexander Volkanovski vs Movsar Evloev"
+                  "13065 error: clj-http: status 503"]
+                 (str/split-lines output))))
+
+        (testing "pauses after every request"
+          (is (= 2 @pauses)))))))
