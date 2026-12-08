@@ -3,6 +3,7 @@
             [clojure.string :as str]
             [scraper.archive :as archive]
             [scraper.crawl :as crawl]
+            [scraper.dataset :as dataset]
             [scraper.parse :as parse]))
 
 (def default-event-id 1336)
@@ -68,8 +69,14 @@
                  (str id " error: " (ex-message e)))))
     (throttle!)))
 
+(defn print-dataset
+  []
+  (let [data (dataset/build archive/events-dir archive/fights-dir)]
+    (println "Built" (update-vals data count))))
+
 (defn -main [& [from to]]
   (cond
-    (= "fights" from) (print-fights)
+    (= "fights" from)  (print-fights)
+    (= "dataset" from) (print-dataset)
     to                (print-events (parse-long from) (parse-long to))
     :else             (print-event (if from (parse-long from) default-event-id))))
