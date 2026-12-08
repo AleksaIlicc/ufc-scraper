@@ -2,7 +2,7 @@
   (:require [cheshire.core :as json]
             [clojure.string :as str]))
 
-(def round-seconds 300)
+(def default-round-minutes 5)
 
 (def done-statuses #{"Final" "Over" "Canceled"})
 
@@ -18,6 +18,10 @@
   [event]
   (contains? done-statuses (get-in event [:LiveEventDetail :Status])))
 
+(defn canceled?
+  [event]
+  (= "Canceled" (get-in event [:LiveEventDetail :Status])))
+
 (defn fight-ids
   [event]
   (mapv :FightId (get-in event [:LiveEventDetail :FightCard])))
@@ -30,23 +34,42 @@
   [fight]
   (contains? done-statuses (get-in fight [:LiveFightDetail :Status])))
 
+(defn fight-canceled?
+  [fight]
+  (= "Canceled" (get-in fight [:LiveFightDetail :Status])))
+
 (defn fighter-name
   [{{:keys [FirstName LastName]} :Name}]
   (str FirstName " " LastName))
 
+(defn outcome
+  [fighter]
+  (get-in fighter [:Outcome :Outcome]))
+
+(defn winning-fighter
+  [fighters]
+  (some #(when (= "Win" (outcome %)) %) fighters))
+
 (defn winner
   [fighters]
-  (some #(when (= "Win" (get-in % [:Outcome :Outcome])) (fighter-name %)) fighters))
+  (some-> (winning-fighter fighters) fighter-name))
 
 (defn clock->seconds
   [clock]
   (let [[minutes seconds] (map parse-long (str/split clock #":"))]
     (+ (* 60 minutes) seconds)))
 
+(defn round-minutes
+  [{:keys [Description]}]
+  (when-let [[_ lengths] (re-find #"\(([\d-]+)\)" (or Description ""))]
+    (mapv parse-long (str/split lengths #"-"))))
+
 (defn fight-duration
-  [{:keys [EndingRound EndingTime]}]
+  [{:keys [EndingRound EndingTime]} rule-set]
   (when (and EndingRound EndingTime)
-    (+ (* round-seconds (dec EndingRound)) (clock->seconds EndingTime))))
+    (let [minutes (round-minutes rule-set)]
+      (+ (* 60 (reduce + (map #(get minutes % default-round-minutes) (range (dec EndingRound)))))
+         (clock->seconds EndingTime)))))
 
 (defn scorecards
   [fighters fight-scores]
@@ -58,7 +81,7 @@
            fight-scores))))
 
 (defn fight-summary
-  [{:keys [FightOrder CardSegment Status Fighters Result]}]
+  [{:keys [FightOrder CardSegment Status Fighters Result RuleSet]}]
   {:order    FightOrder
    :segment  CardSegment
    :status   Status
@@ -67,7 +90,7 @@
    :method   (:Method Result)
    :round    (:EndingRound Result)
    :time     (:EndingTime Result)
-   :duration (fight-duration Result)
+   :duration (fight-duration Result RuleSet)
    :scores   (scorecards Fighters (:FightScores Result))})
 
 (defn event-summary

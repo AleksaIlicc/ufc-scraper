@@ -86,10 +86,43 @@
   (is (not (parse/fight-finished? (assoc-in fight [:LiveFightDetail :Status] "Upcoming"))))
   (is (not (parse/fight-finished? {:LiveFightDetail {}}))))
 
+(deftest canceled-test
+  (is (parse/canceled? (assoc-in event [:LiveEventDetail :Status] "Canceled")))
+  (is (not (parse/canceled? event)))
+  (is (parse/fight-canceled? (assoc-in fight [:LiveFightDetail :Status] "Canceled")))
+  (is (not (parse/fight-canceled? fight))))
+
+(deftest winning-fighter-test
+  (let [fighters (get-in fight [:LiveFightDetail :Fighters])]
+    (is (= 2824 (:FighterId (parse/winning-fighter fighters))))
+    (is (= "Win" (parse/outcome (first fighters))))
+    (is (nil? (parse/winning-fighter (mapv #(assoc-in % [:Outcome :Outcome] "Draw") fighters))))))
+
 (deftest clock->seconds-test
   (is (= 0 (parse/clock->seconds "0:00")))
   (is (= 294 (parse/clock->seconds "4:54")))
   (is (= 300 (parse/clock->seconds "5:00"))))
+
+(deftest round-minutes-test
+  (is (= [5 5 5] (parse/round-minutes {:Description "3 Rnd (5-5-5)"})))
+  (is (= [10 5 5] (parse/round-minutes {:Description "3 Rnd (10-5-5)"})))
+  (is (= [15 3 3] (parse/round-minutes {:Description "1 Rnd + 2OT (15-3-3)"})))
+  (is (nil? (parse/round-minutes {:Description "No Time Limit"})))
+  (is (nil? (parse/round-minutes nil))))
+
+(deftest fight-duration-test
+  (testing "earlier rounds count with their own length"
+    (is (= 660 (parse/fight-duration {:EndingRound 2 :EndingTime "1:00"} {:Description "3 Rnd (10-5-5)"}))))
+
+  (testing "five minute rounds when the rules do not say"
+    (is (= 360 (parse/fight-duration {:EndingRound 2 :EndingTime "1:00"} {:Description "No Time Limit"})))
+    (is (= 360 (parse/fight-duration {:EndingRound 2 :EndingTime "1:00"} nil))))
+
+  (testing "one round without a time limit"
+    (is (= 1272 (parse/fight-duration {:EndingRound 1 :EndingTime "21:12"} {:Description "No Time Limit"}))))
+
+  (testing "a fight that has not ended"
+    (is (nil? (parse/fight-duration {:EndingRound nil :EndingTime nil} {:Description "3 Rnd (5-5-5)"})))))
 
 (deftest event-summary-test
   (let [summary (parse/event-summary event)]
