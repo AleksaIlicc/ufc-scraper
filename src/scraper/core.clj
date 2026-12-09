@@ -2,6 +2,7 @@
   (:require [clojure.pprint :as pprint]
             [clojure.string :as str]
             [scraper.archive :as archive]
+            [scraper.check :as check]
             [scraper.crawl :as crawl]
             [scraper.dataset :as dataset]
             [scraper.parse :as parse]))
@@ -69,10 +70,24 @@
                  (str id " error: " (ex-message e)))))
     (throttle!)))
 
+(defn print-checks
+  [{:keys [fights] :as data}]
+  (println "\nWinners")
+  (pprint/print-table (check/winners fights))
+  (println "\nRed corner by decade")
+  (pprint/print-table (check/red-by-decade fights))
+  (println "\nMissing values")
+  (pprint/print-table (check/missing-values data))
+  (println "\nRanges")
+  (pprint/pprint (check/ranges data))
+  (println "\nProblems")
+  (pprint/pprint (check/problems data)))
+
 (defn print-dataset
   []
   (let [data (dataset/build archive/events-dir archive/fights-dir)]
-    (println "Built" (update-vals data count))))
+    (println "Built" (update-vals data count))
+    (print-checks data)))
 
 (defn -main [& [from to]]
   (cond
