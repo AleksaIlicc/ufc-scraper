@@ -9,7 +9,8 @@
   (-> fight
       (assoc-in [:LiveFightDetail :FightId] 99)
       (assoc-in [:LiveFightDetail :FightOrder] 2)
-      (assoc-in [:LiveFightDetail :Fighters 0 :Name :FirstName] "Alex")))
+      (assoc-in [:LiveFightDetail :Fighters 0 :Name :FirstName] "Alex")
+      (assoc-in [:LiveFightDetail :Fighters 0 :WeighIn] 73.0)))
 
 (def canceled-fight
   (-> fight
@@ -152,6 +153,9 @@
         (testing "the record counts only fights before this one"
           (is (= [[2824 0 0] [3266 0 0] [2824 1 0] [3266 0 1]]
                  (map (juxt :fighter-id :wins-before :losses-before) fighter-fights))))
+
+        (testing "impossible values become nil, the other values stay"
+          (is (= [nil 145.0 144.5 145.0] (map :weigh-in fighter-fights))))
 
         (testing "one row per fighter, with the profile from the latest fight"
           (is (= [2824 3266] (map :fighter-id fighters)))

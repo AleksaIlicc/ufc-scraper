@@ -1,6 +1,7 @@
 (ns scraper.dataset
   (:require [clojure.string :as str]
             [scraper.archive :as archive]
+            [scraper.clean :as clean]
             [scraper.parse :as parse])
   (:import (java.time LocalDate Period)))
 
@@ -181,6 +182,7 @@
 (defn build
   [events-dir fights-dir]
   (let [rows (sort-by (comp chronological-key :fight) (archive-rows events-dir fights-dir))]
-    {:fights         (mapv :fight rows)
-     :fighter-fights (add-records (mapcat :fighters rows))
-     :fighters       (latest-profiles (mapcat :profiles rows))}))
+    (clean/clean clean/rules
+                 {:fights         (mapv :fight rows)
+                  :fighter-fights (add-records (mapcat :fighters rows))
+                  :fighters       (latest-profiles (mapcat :profiles rows))})))
