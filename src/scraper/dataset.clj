@@ -179,10 +179,13 @@
         :when    (not (parse/fight-canceled? fight))]
     (fight-rows event fight)))
 
-(defn build
+(defn tables
   [events-dir fights-dir]
   (let [rows (sort-by (comp chronological-key :fight) (archive-rows events-dir fights-dir))]
-    (clean/clean clean/rules
-                 {:fights         (mapv :fight rows)
-                  :fighter-fights (add-records (mapcat :fighters rows))
-                  :fighters       (latest-profiles (mapcat :profiles rows))})))
+    {:fights         (mapv :fight rows)
+     :fighter-fights (add-records (mapcat :fighters rows))
+     :fighters       (latest-profiles (mapcat :profiles rows))}))
+
+(defn build
+  [events-dir fights-dir]
+  (clean/clean clean/rules (tables events-dir fights-dir)))

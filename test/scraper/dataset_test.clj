@@ -160,3 +160,12 @@
         (testing "one row per fighter, with the profile from the latest fight"
           (is (= [2824 3266] (map :fighter-id fighters)))
           (is (= "Alexander Volkanovski" (:fighter (first fighters)))))))))
+
+(deftest tables-test
+  (with-temp-dir
+    (fn [dir]
+      (let [[events-dir fights-dir] (write-archive! dir)
+            first-weigh-in          #(:weigh-in (first (:fighter-fights %)))]
+        (testing "tables keeps the values as they came, build cleans them"
+          (is (= 73.0 (first-weigh-in (dataset/tables events-dir fights-dir))))
+          (is (nil? (first-weigh-in (dataset/build events-dir fights-dir)))))))))

@@ -10,13 +10,17 @@
   (and (or (nil? low) (<= low value))
        (or (nil? high) (<= value high))))
 
+(defn breaks?
+  [{:keys [column] :as rule} row]
+  (let [value (get row column)]
+    (and (some? value) (not (valid? rule value)))))
+
 (defn clean-row
   [table-rules row]
   (reduce (fn [row {:keys [column] :as rule}]
-            (let [value (get row column)]
-              (if (and (some? value) (not (valid? rule value)))
-                (assoc row column nil)
-                row)))
+            (if (breaks? rule row)
+              (assoc row column nil)
+              row))
           row
           table-rules))
 
@@ -26,3 +30,21 @@
                (update data table (partial mapv (partial clean-row table-rules))))
              data
              (group-by :table rules)))
+
+(defn range-text
+  [{:keys [low high]}]
+  (cond
+    (and low high) (str low "-" high)
+    low            (str "at least " low)
+    high           (str "at most " high)))
+
+(defn report
+  [rules data]
+  (for [{:keys [table column reason] :as rule} rules
+        :let [rows (filter (partial breaks? rule) (get data table))]]
+    {:table   table
+     :column  column
+     :valid   (range-text rule)
+     :cleaned (count rows)
+     :fights  (vec (distinct (map :fight-id rows)))
+     :reason  reason}))

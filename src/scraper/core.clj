@@ -3,6 +3,7 @@
             [clojure.string :as str]
             [scraper.archive :as archive]
             [scraper.check :as check]
+            [scraper.clean :as clean]
             [scraper.crawl :as crawl]
             [scraper.dataset :as dataset]
             [scraper.parse :as parse]))
@@ -85,8 +86,11 @@
 
 (defn print-dataset
   []
-  (let [data (dataset/build archive/events-dir archive/fights-dir)]
+  (let [tables (dataset/tables archive/events-dir archive/fights-dir)
+        data   (clean/clean clean/rules tables)]
     (println "Built" (update-vals data count))
+    (println "\nCleaned")
+    (pprint/print-table (clean/report clean/rules tables))
     (print-checks data)))
 
 (defn -main [& [from to]]
