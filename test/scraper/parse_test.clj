@@ -92,6 +92,12 @@
   (is (parse/fight-canceled? (assoc-in fight [:LiveFightDetail :Status] "Canceled")))
   (is (not (parse/fight-canceled? fight))))
 
+(deftest fighter-name-test
+  (is (= "Alexander Volkanovski" (parse/fighter-name {:Name {:FirstName "Alexander" :LastName "Volkanovski"}})))
+  (testing "16 fighters have only one name, which must not start with a space"
+    (is (= "Rongzhu" (parse/fighter-name {:Name {:FirstName "" :LastName "Rongzhu"}})))
+    (is (= "Rongzhu" (parse/fighter-name {:Name {:FirstName nil :LastName "Rongzhu"}})))))
+
 (deftest winning-fighter-test
   (let [fighters (get-in fight [:LiveFightDetail :Fighters])]
     (is (= 2824 (:FighterId (parse/winning-fighter fighters))))

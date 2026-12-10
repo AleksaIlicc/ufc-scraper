@@ -40,7 +40,7 @@
 
 (defn fighter-name
   [{{:keys [FirstName LastName]} :Name}]
-  (str FirstName " " LastName))
+  (str/join " " (remove str/blank? [FirstName LastName])))
 
 (defn outcome
   [fighter]
