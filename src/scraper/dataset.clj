@@ -3,7 +3,7 @@
             [scraper.archive :as archive]
             [scraper.clean :as clean]
             [scraper.parse :as parse])
-  (:import (java.time LocalDate Period)))
+  (:import (java.time LocalDate OffsetDateTime Period ZoneOffset)))
 
 (def fight-columns
   [:fight-id :event-id :event :organization :date :city :country
@@ -43,9 +43,17 @@
   (when (and (number? x) (pos? x))
     x))
 
+(defn zone-offset
+  [time-zone]
+  (when-let [[_ offset] (re-matches #"GMT([+-]\d{2}:\d{2})" (str time-zone))]
+    (ZoneOffset/of offset)))
+
 (defn event-date
-  [{:keys [StartTime]}]
-  (subs StartTime 0 10))
+  [{:keys [StartTime TimeZone FightCard]}]
+  (let [offset (zone-offset TimeZone)]
+    (if (and offset (some :CardSegmentStartTime FightCard))
+      (str (.toLocalDate (.withOffsetSameInstant (OffsetDateTime/parse StartTime) offset)))
+      (subs StartTime 0 10))))
 
 (defn age
   [dob date]
@@ -85,7 +93,7 @@
      :event-id         (:EventId Event)
      :event            (:Name Event)
      :organization     (get-in event [:LiveEventDetail :Organization :Name])
-     :date             (event-date Event)
+     :date             (event-date (:LiveEventDetail event))
      :city             (get-in Event [:Location :City])
      :country          (get-in Event [:Location :Country])
      :weight-class     (:Description WeightClass)
@@ -119,9 +127,8 @@
          stats))
 
 (defn fighter-rows
-  [{{:keys [FightId Event Fighters FightStats]} :LiveFightDetail}]
-  (let [date        (event-date Event)
-        stats-by-id (if (stats-recorded? FightStats)
+  [date {{:keys [FightId Fighters FightStats]} :LiveFightDetail}]
+  (let [stats-by-id (if (stats-recorded? FightStats)
                       (into {} (map (juxt :FighterId fighter-stats)) FightStats)
                       {})
         [red blue]  Fighters]
@@ -142,7 +149,7 @@
 (defn fight-rows
   [event fight]
   {:fight    (fight-row event fight)
-   :fighters (fighter-rows fight)
+   :fighters (fighter-rows (event-date (:LiveEventDetail event)) fight)
    :profiles (mapv fighter-profile (get-in fight [:LiveFightDetail :Fighters]))})
 
 (defn chronological-key

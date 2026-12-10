@@ -41,6 +41,15 @@
   (testing "unknown date of birth"
     (is (nil? (dataset/age nil "2020-09-16")))))
 
+(deftest event-date-test
+  (let [card [{:CardSegmentStartTime "2024-12-15T00:00Z"}]]
+    (testing "events with card times get the local date where they happened"
+      (is (= "2024-12-14" (dataset/event-date {:StartTime "2024-12-15T00:00Z" :TimeZone "GMT-05:00" :FightCard card})))
+      (is (= "2018-02-11" (dataset/event-date {:StartTime "2018-02-10T23:30Z" :TimeZone "GMT+08:00" :FightCard card})))
+      (is (= "2024-12-15" (dataset/event-date {:StartTime "2024-12-15T00:00Z" :TimeZone nil :FightCard card}))))
+    (testing "old events have no card times and an unreliable start time, so the date stays as given"
+      (is (= "1993-11-12" (dataset/event-date {:StartTime "1993-11-12T05:00Z" :TimeZone "GMT-07:00" :FightCard [{}]}))))))
+
 (deftest positive-test
   (is (= 144.5 (dataset/positive 144.5)))
   (is (nil? (dataset/positive 0.0)))
@@ -81,7 +90,7 @@
          (dataset/fight-row event fight))))
 
 (deftest fighter-rows-test
-  (let [[red blue] (dataset/fighter-rows fight)]
+  (let [[red blue] (dataset/fighter-rows "2026-10-24" fight)]
     (testing "one row per fighter, each pointing at the opponent"
       (is (= {:fight-id    13063
               :date        "2026-10-24"
@@ -106,13 +115,13 @@
       (is (every? (set dataset/fighter-fight-columns) (keys red)))))
 
   (testing "a weigh-in of 0 means it is unknown"
-    (let [[red] (dataset/fighter-rows (assoc-in fight [:LiveFightDetail :Fighters 0 :WeighIn] 0.0))]
+    (let [[red] (dataset/fighter-rows "2026-10-24" (assoc-in fight [:LiveFightDetail :Fighters 0 :WeighIn] 0.0))]
       (is (nil? (:weigh-in red)))))
 
   (testing "stats that are all zero were not recorded, so they are left empty"
     (let [zero  (fn [stats] (update-vals stats #(if (number? %) 0 %)))
           fight (update-in fight [:LiveFightDetail :FightStats] (partial mapv #(assoc (zero %) :FighterId (:FighterId %))))
-          [red] (dataset/fighter-rows fight)]
+          [red] (dataset/fighter-rows "2026-10-24" fight)]
       (is (= "Win" (:outcome red)))
       (is (not-any? #(contains? red %) dataset/stat-columns)))))
 
