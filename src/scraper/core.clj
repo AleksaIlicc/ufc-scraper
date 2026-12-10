@@ -82,7 +82,12 @@
   (println "\nRanges")
   (pprint/pprint (check/ranges data))
   (println "\nProblems")
-  (pprint/pprint (check/problems data)))
+  (pprint/pprint (check/problems data))
+  (let [checked (check/web-check (check/read-tsv check/web-check-file) (:fights data))]
+    (println "\nChecked one by one against Wikipedia")
+    (pprint/pprint (check/web-check-summary checked))
+    (pprint/print-table [:fight-id :date :winner-ok :method-ok :round-time-ok :web]
+                        (remove #(and (:winner-ok %) (:method-ok %) (:round-time-ok %)) checked))))
 
 (defn print-dataset
   []

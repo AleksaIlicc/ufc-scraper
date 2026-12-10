@@ -81,3 +81,21 @@
              (select-keys (check/problems broken)
                           [:winner-not-in-fight :same-fighter-both-corners :fights-without-two-rows
                            :win-rows-minus-winners :rows-without-profile :zero-duration]))))))
+
+(deftest web-check-test
+  (testing "the winner is read from the written result"
+    (is (= "Murilo Bustamante" (check/web-winner "Murilo Bustamante def. Yoji Anjo, Submission (arm-triangle choke), R2 0:31")))
+    (is (nil? (check/web-winner "Eddie Alvarez vs. Dustin Poirier, No Contest (illegal knees, ruled accidental), R2 4:12"))))
+  (testing "names match without accents and in any order"
+    (is (check/same-name? "José Aldo" "Jose Aldo"))
+    (is (check/same-name? "Danaa Batgerel" "Batgerel Danaa"))
+    (is (not (check/same-name? "Kevin Natividad" "Batgerel Danaa"))))
+  (let [fights [{:fight-id 7 :date "2021-04-24" :red-id 1 :red "Batgerel Danaa" :blue-id 2 :blue "Kevin Natividad" :winner-id 1}
+                {:fight-id 8 :date "2017-05-13" :red-id 3 :red "Eddie Alvarez" :blue-id 4 :blue "Dustin Poirier"}]
+        rows   [{:fight-id "7" :real-result "Danaa Batgerel def. Kevin Natividad, TKO (punches), R1 0:50" :method-ok "yes" :round-time-ok "yes"}
+                {:fight-id "8" :real-result "Eddie Alvarez vs. Dustin Poirier, No Contest, R2 4:12" :method-ok "yes" :round-time-ok "no"}
+                {:fight-id "9" :real-result "A def. B" :method-ok "yes" :round-time-ok "yes"}]
+        checked (check/web-check rows fights)]
+    (testing "a winner, a no contest with no winner on both sides, and a fight that is not in the dataset"
+      (is (= [true true false] (map :winner-ok checked)))
+      (is (= {:fights 3 :winner-agrees 2 :method-agrees 3 :time-agrees 2} (check/web-check-summary checked))))))

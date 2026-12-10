@@ -1,0 +1,41 @@
+fight_id	winner_ok	method_ok	round_time_ok	real_result	source_url
+1557	yes	yes	yes	Murilo Bustamante def. Yoji Anjo, Submission (arm-triangle choke), R2 0:31	https://en.wikipedia.org/wiki/UFC_25
+433	yes	no	yes	Pete Spratt def. Jeremy Jackson, TKO (neck injury), R2 1:11 [Wikipedia and Sherdog; UFC.com event page instead lists Method Submission, R2 1:11]	https://en.wikipedia.org/wiki/The_Ultimate_Fighter_4 ; https://www.sherdog.com/fighter/Pete-Spratt-3195 ; https://www.ufc.com/event/The-Ultimate-Fighter-4-Finale
+54	yes	yes	yes	Dale Hartt def. Corey Hill, TKO (leg injury), R2 0:20	https://en.wikipedia.org/wiki/UFC:_Fight_for_the_Troops
+30	yes	yes	yes	Pat Barry def. Dan Evensen, TKO (leg kicks), R1 2:36	https://en.wikipedia.org/wiki/UFC_92
+1582	yes	yes	yes	Andre Roberts def. Ron Waterman, KO (punch), R1 2:51	https://en.wikipedia.org/wiki/UFC_21
+623	yes	yes	yes	Alex Karalexis def. Josh Rafferty, TKO (punches), R1 1:40	https://en.wikipedia.org/wiki/The_Ultimate_Fighter_1
+2261	yes	yes	yes	Lyoto Machida def. Mauricio Rua, Decision (unanimous) (48-47 x3), R5 5:00	https://en.wikipedia.org/wiki/UFC_104
+2324	yes	yes	yes	B.J. Penn def. Diego Sanchez, TKO (doctor stoppage), R5 2:37	https://en.wikipedia.org/wiki/UFC_107
+908	yes	yes	yes	Drew McFedries def. Xavier Foupa-Pokam, TKO (punches), R1 0:37	https://en.wikipedia.org/wiki/UFC_98
+224	yes	yes	yes	Jorge Rivera def. Kendall Grove, TKO (punches), R1 1:20	https://en.wikipedia.org/wiki/UFC_80
+8963	yes	yes	yes	Lara Procopio def. Molly McCann, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Overeem_vs._Volkov
+8707	yes	yes	yes	Bryan Barberena def. Anthony Ivy, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Waterson_vs._Hill
+7960	yes	yes	yes	Zhang Weili def. Jessica Andrade, TKO (knees and punches), R1 0:42	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Andrade_vs._Zhang
+9087	yes	yes	yes	Danaa Batgerel def. Kevin Natividad, TKO (punches), R1 0:50	https://en.wikipedia.org/wiki/UFC_261
+7564	yes	yes	yes	Li Jingliang def. David Zawada, TKO (body kick and punches), R3 4:07	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Blaydes_vs._Ngannou_2
+5434	yes	yes	yes	Tom Breese def. Luiz Dutra Jr., TKO (punches), R1 4:58	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Condit_vs._Alves
+2365	yes	yes	yes	Gray Maynard def. Nate Diaz, Decision (split), R3 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Maynard_vs._Diaz
+9388	yes	yes	yes	Casey O'Neill def. Antonina Shevchenko, TKO (punches), R2 4:47	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Santos_vs._Walker
+3877	yes	yes	yes	Nate Diaz def. Jim Miller, Submission (guillotine choke), R2 4:09	https://en.wikipedia.org/wiki/UFC_on_Fox:_Diaz_vs._Miller
+4165	yes	yes	yes	Shawn Jordan def. Mike Russow, TKO (punches), R2 3:48	https://en.wikipedia.org/wiki/UFC_on_Fox:_Johnson_vs._Dodson
+11249	yes	yes	yes	Charlie Campbell def. Trevor Peek, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Allen_vs._Curtis_2
+10063	yes	yes	yes	Yan Xiaonan def. Mackenzie Dern, Decision (majority), R5 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Dern_vs._Yan
+12240	yes	yes	yes	Tabatha Ricci def. Amanda Ribas, TKO (elbow and punches), R2 2:59	https://en.wikipedia.org/wiki/UFC_on_ABC:_Whittaker_vs._de_Ridder
+9588	yes	yes	yes	Israel Adesanya def. Robert Whittaker, Decision (unanimous), R5 5:00	https://en.wikipedia.org/wiki/UFC_271
+12507	yes	yes	yes	Jamall Emmers def. Hyder Amil, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Bonfim_vs._Brown
+11299	yes	yes	yes	Volkan Oezdemir def. Johnny Walker, KO (punch), R1 2:28	https://en.wikipedia.org/wiki/UFC_on_ABC:_Whittaker_vs._Aliskerov
+10679	yes	yes	yes	Brad Tavares def. Chris Weidman, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_292
+11913	yes	yes	yes	Sam Patterson def. Danny Barlow, KO (punches), R1 3:10	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Kape_vs._Almabayev
+10956	yes	yes	yes	Leon Edwards def. Colby Covington, Decision (unanimous), R5 5:00	https://en.wikipedia.org/wiki/UFC_296
+11715	yes	yes	yes	Court McGee def. Tim Means, Submission (neck crank), R1 3:19	https://en.wikipedia.org/wiki/UFC_307
+11740	yes	yes	yes	Ismail Naurdiev def. Bruno Silva, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_308
+11776	yes	yes	yes	Michael Johnson def. Ottman Azaitar, KO (punch), R2 2:03	https://en.wikipedia.org/wiki/UFC_on_ESPN:_Covington_vs._Buckley
+12568	yes	yes	yes	Kyoji Horiguchi def. Amir Albazi, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Bautista_vs._Oliveira
+9978	yes	yes	yes	Alex Morono def. Matthew Semelsberger, Decision (unanimous), R3 5:00	https://en.wikipedia.org/wiki/UFC_277
+11531	yes	yes	yes	Chris Padilla def. Rong Zhu, TKO (doctor stoppage), R2 4:14	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Burns_vs._Brady
+3693	yes	yes	yes	Robbie Peralta vs. Mackens Semerzier, No Contest (accidental clash of heads; originally TKO for Peralta, overturned), R3 1:54	https://en.wikipedia.org/wiki/UFC_on_Fox:_Velasquez_vs._dos_Santos
+11181	yes	yes	yes	Bryan Battle vs. Ange Loosa, No Contest (accidental eye poke), R2 1:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Tuivasa_vs._Tybura
+10865	yes	yes	yes	Rinat Fakhretdinov vs. Elizeu Zaleski dos Santos, Draw (majority), R3 5:00	https://en.wikipedia.org/wiki/UFC_Fight_Night:_Almeida_vs._Lewis
+6685	yes	yes	yes	Daniel Cormier vs. Jon Jones, NC (overturned; originally KO win for Jones, failed drug test), R3 3:01	https://en.wikipedia.org/wiki/UFC_214
+6593	yes	yes	no	Eddie Alvarez vs. Dustin Poirier, No Contest (illegal knees, ruled accidental), R2 4:12	https://en.wikipedia.org/wiki/UFC_211 ; https://www.ufc.com/news/alvarez-poirier-no-contest-after-electric-two-rounds

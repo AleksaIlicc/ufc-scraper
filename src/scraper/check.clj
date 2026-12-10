@@ -97,3 +97,51 @@
      :zero-duration             (count (filter #(= 0 (:duration %)) fights))
      :age-outside-15-55         (outside :age 15 55 fighter-fights)
      :weigh-in-outside-100-450  (outside :weigh-in 100 450 fighter-fights)}))
+
+(def web-check-file "checks/web-check-40-fights.tsv")
+
+(defn read-tsv
+  [file]
+  (let [[header & lines] (str/split-lines (slurp file))
+        ks               (map #(keyword (str/replace % "_" "-")) (str/split header #"\t"))]
+    (mapv #(zipmap ks (str/split % #"\t")) lines)))
+
+(defn plain
+  [s]
+  (-> (java.text.Normalizer/normalize (str s) java.text.Normalizer$Form/NFD)
+      (str/replace #"\p{M}" "")
+      str/lower-case
+      (str/replace #"[^a-z]" "")))
+
+(defn same-name?
+  [a b]
+  (let [parts #(sort (remove str/blank? (map plain (str/split (str %) #"[\s-]+"))))]
+    (= (parts a) (parts b))))
+
+(defn web-winner
+  [result]
+  (second (re-find #"^(.+?) def\. " result)))
+
+(defn our-winner
+  [{:keys [winner-id red-id red blue]}]
+  (when winner-id
+    (if (= winner-id red-id) red blue)))
+
+(defn web-check
+  [rows fights]
+  (let [by-id (into {} (map (juxt :fight-id identity)) fights)]
+    (for [{:keys [fight-id real-result method-ok round-time-ok]} rows
+          :let [fight (by-id (parse-long fight-id))]]
+      {:fight-id      (parse-long fight-id)
+       :date          (:date fight)
+       :winner-ok     (and (some? fight) (same-name? (web-winner real-result) (our-winner fight)))
+       :method-ok     (= "yes" method-ok)
+       :round-time-ok (= "yes" round-time-ok)
+       :web           real-result})))
+
+(defn web-check-summary
+  [checked]
+  {:fights         (count checked)
+   :winner-agrees  (count (filter :winner-ok checked))
+   :method-agrees  (count (filter :method-ok checked))
+   :time-agrees    (count (filter :round-time-ok checked))})
