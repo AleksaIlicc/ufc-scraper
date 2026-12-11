@@ -98,6 +98,31 @@
      :age-outside-15-55         (outside :age 15 55 fighter-fights)
      :weigh-in-outside-100-450  (outside :weigh-in 100 450 fighter-fights)}))
 
+(defn same-day
+  [fights fighter-fights]
+  (let [by-id (into {} (map (juxt :fight-id identity)) fights)
+        twice (for [[_ rows] (group-by (juxt :fighter-id :date) fighter-fights)
+                    :when (> (count rows) 1)]
+                (map (comp by-id :fight-id) rows))]
+    (sort-by :date
+             (for [[events group] (group-by #(set (map :event %)) twice)
+                   :let [fight (ffirst group)]]
+               {:date         (:date fight)
+                :event        (str/join " + " (sort events))
+                :organization (:organization fight)
+                :fighters     (count group)
+                :one-event    (= 1 (count events))}))))
+
+(defn same-day-summary
+  [rows]
+  (let [ufc-rows (filter #(= ufc (:organization %)) rows)]
+    {:events          (count rows)
+     :fighters        (reduce + (map :fighters rows))
+     :ufc-events      (count ufc-rows)
+     :last-ufc        (str (:date (last ufc-rows)) " " (:event (last ufc-rows)))
+     :last            (str (:date (last rows)) " " (:event (last rows)))
+     :different-events (count (remove :one-event rows))}))
+
 (def web-check-file "checks/web-check-40-fights.tsv")
 
 (defn read-tsv

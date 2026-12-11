@@ -99,3 +99,24 @@
     (testing "a winner, a no contest with no winner on both sides, and a fight that is not in the dataset"
       (is (= [true true false] (map :winner-ok checked)))
       (is (= {:fights 3 :winner-agrees 2 :method-agrees 3 :time-agrees 2} (check/web-check-summary checked))))))
+
+(deftest same-day-test
+  (let [fights         [{:fight-id 1 :date "1994-03-11" :event "UFC 2" :organization check/ufc}
+                        {:fight-id 2 :date "1994-03-11" :event "UFC 2" :organization check/ufc}
+                        {:fight-id 3 :date "2015-09-19" :event "Bellator 142" :organization "Bellator MMA"}
+                        {:fight-id 4 :date "2015-09-19" :event "Other show" :organization "Bellator MMA"}
+                        {:fight-id 5 :date "2020-01-18" :event "UFC 246" :organization check/ufc}]
+        fighter-fights [{:fight-id 1 :fighter-id 1 :date "1994-03-11"}
+                        {:fight-id 2 :fighter-id 1 :date "1994-03-11"}
+                        {:fight-id 3 :fighter-id 2 :date "2015-09-19"}
+                        {:fight-id 4 :fighter-id 2 :date "2015-09-19"}
+                        {:fight-id 5 :fighter-id 3 :date "2020-01-18"}]
+        rows           (check/same-day fights fighter-fights)]
+    (testing "a tournament is one event, two events on one day are flagged"
+      (is (= [{:date "1994-03-11" :event "UFC 2" :organization check/ufc :fighters 1 :one-event true}
+              {:date "2015-09-19" :event "Bellator 142 + Other show" :organization "Bellator MMA" :fighters 1 :one-event false}]
+             rows)))
+    (testing "the summary"
+      (is (= {:events 2 :fighters 2 :ufc-events 1 :last-ufc "1994-03-11 UFC 2"
+              :last "2015-09-19 Bellator 142 + Other show" :different-events 1}
+             (check/same-day-summary rows))))))

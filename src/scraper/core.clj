@@ -83,6 +83,11 @@
   (pprint/pprint (check/ranges data))
   (println "\nProblems")
   (pprint/pprint (check/problems data))
+  (let [same-day (check/same-day fights (:fighter-fights data))]
+    (println "\nFighters with two fights on one day (one-night tournaments)")
+    (pprint/pprint (check/same-day-summary same-day))
+    (when-let [wrong (seq (remove :one-event same-day))]
+      (pprint/print-table wrong)))
   (let [checked (check/web-check (check/read-tsv check/web-check-file) (:fights data))]
     (println "\nChecked one by one against Wikipedia")
     (pprint/pprint (check/web-check-summary checked))
