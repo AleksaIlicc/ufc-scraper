@@ -106,10 +106,12 @@
 
 (defn print-task
   []
-  (let [{:keys [fights]} (dataset/build archive/events-dir archive/fights-dir)]
+  (let [{:keys [fights] :as data} (dataset/build archive/events-dir archive/fights-dir)]
     (println (str "Predict the winner of a UFC fight. Split by date: train before " task/validation-start
                   ", validation before " task/test-start ", test from then on."))
-    (pprint/print-table (task/split-summary fights))))
+    (pprint/print-table (task/split-summary fights))
+    (println "\nFighters come and go. Known means a fight in the archive before validation starts.")
+    (pprint/print-table task/turnover-columns (task/turnover data))))
 
 (defn -main [& [from to]]
   (cond
