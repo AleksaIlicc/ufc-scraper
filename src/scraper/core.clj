@@ -6,7 +6,8 @@
             [scraper.clean :as clean]
             [scraper.crawl :as crawl]
             [scraper.dataset :as dataset]
-            [scraper.parse :as parse]))
+            [scraper.parse :as parse]
+            [scraper.task :as task]))
 
 (def default-event-id 1336)
 
@@ -103,9 +104,17 @@
     (pprint/print-table (clean/report clean/rules tables))
     (print-checks data)))
 
+(defn print-task
+  []
+  (let [{:keys [fights]} (dataset/build archive/events-dir archive/fights-dir)]
+    (println (str "Predict the winner of a UFC fight. Split by date: train before " task/validation-start
+                  ", validation before " task/test-start ", test from then on."))
+    (pprint/print-table (task/split-summary fights))))
+
 (defn -main [& [from to]]
   (cond
     (= "fights" from)  (print-fights)
     (= "dataset" from) (print-dataset)
+    (= "task" from)    (print-task)
     to                (print-events (parse-long from) (parse-long to))
     :else             (print-event (if from (parse-long from) default-event-id))))
