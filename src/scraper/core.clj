@@ -2,6 +2,7 @@
   (:require [clojure.pprint :as pprint]
             [clojure.string :as str]
             [scraper.archive :as archive]
+            [scraper.baseline :as baseline]
             [scraper.check :as check]
             [scraper.clean :as clean]
             [scraper.crawl :as crawl]
@@ -113,10 +114,17 @@
     (println "\nFighters come and go. Known means a fight in the archive before validation starts.")
     (pprint/print-table task/turnover-columns (task/turnover data))))
 
+(defn print-baselines
+  []
+  (let [{:keys [train-rates rows]} (baseline/report (dataset/build archive/events-dir archive/fights-dir))]
+    (println "Rates counted on the training years:" (update-vals train-rates #(/ (Math/round (* 1000.0 %)) 1000.0)))
+    (pprint/print-table [:period :baseline :fights :accuracy :log-loss :brier] rows)))
+
 (defn -main [& [from to]]
   (cond
     (= "fights" from)  (print-fights)
     (= "dataset" from) (print-dataset)
     (= "task" from)    (print-task)
+    (= "baselines" from) (print-baselines)
     to                (print-events (parse-long from) (parse-long to))
     :else             (print-event (if from (parse-long from) default-event-id))))
