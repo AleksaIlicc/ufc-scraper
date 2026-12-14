@@ -54,3 +54,11 @@
         (is (= 0.5 (:accuracy (elo/score {:k 32.0} fights :validation))))))
     (testing "the grid is sorted by validation accuracy"
       (is (apply >= (map :accuracy (elo/tune fights)))))))
+
+(deftest pool-by-year-test
+  (let [rated [{:date "2016-01-01" :organization "Ultimate Fighting Championship" :red-id 1 :blue-id 2 :winner-id 1
+                :red-elo 1500.0 :blue-elo 1500.0}
+               {:date "2016-06-01" :organization "WEC" :red-id 1 :blue-id 3 :winner-id 3
+                :red-elo 1600.0 :blue-elo 1500.0}]]
+    (is (= [{:year "2016" :fighters 3 :mean-rating 1525 :ufc-mean 1500 :debut-share-% 75}]
+           (elo/pool-by-year rated)))))

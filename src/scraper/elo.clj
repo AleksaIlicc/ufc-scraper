@@ -69,3 +69,15 @@
   (->> grid
        (map #(merge % (score % fights :validation)))
        (sort-by (comp - :accuracy))))
+
+(defn pool-by-year
+  [fights-rated]
+  (for [[year rows] (sort-by key (group-by #(subs (:date %) 0 4) fights-rated))
+        :let        [sides   (mapcat (fn [f] [[(:red-id f) (:red-elo f)] [(:blue-id f) (:blue-elo f)]]) rows)
+                     ufc     (task/examples rows)
+                     ratings (map second sides)]]
+    {:year           year
+     :fighters       (count (distinct (map first sides)))
+     :mean-rating    (Math/round (double (metrics/mean ratings)))
+     :ufc-mean       (when (seq ufc) (Math/round (double (metrics/mean (mapcat (juxt :red-elo :blue-elo) ufc)))))
+     :debut-share-%  (Math/round (* 100.0 (/ (count (filter #(== initial-rating %) ratings)) (count ratings))))}))

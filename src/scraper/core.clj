@@ -137,7 +137,9 @@
                               [label opts] [["k = 32" {:k 32.0}] ["chosen" best]]]
                           (merge {:period period :elo label} (elo/score opts fights period))))
     (println "\nCalibration of the chosen Elo on validation")
-    (pprint/print-table (metrics/calibration (map elo/red-chance rows) (map task/red-won rows)))))
+    (pprint/print-table (metrics/calibration (map elo/red-chance rows) (map task/red-won rows)))
+    (println "\nAverage rating brought into fights, by year (chosen Elo)")
+    (pprint/print-table (elo/pool-by-year (:fights-rated (elo/rate best fights))))))
 
 (defn -main [& [from to]]
   (cond
