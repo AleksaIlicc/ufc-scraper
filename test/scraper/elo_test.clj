@@ -60,5 +60,14 @@
                 :red-elo 1500.0 :blue-elo 1500.0}
                {:date "2016-06-01" :organization "WEC" :red-id 1 :blue-id 3 :winner-id 3
                 :red-elo 1600.0 :blue-elo 1500.0}]]
-    (is (= [{:year "2016" :fighters 3 :mean-rating 1525 :ufc-mean 1500 :debut-share-% 75}]
+    (is (= [{:year "2016" :fighters 3 :debut-rating 1500 :mean-rating 1525 :ufc-mean 1500 :debut-share-% 75}]
            (elo/pool-by-year rated)))))
+
+(deftest debut-rating-test
+  (let [state {:ratings {1 1800.0 2 1600.0 3 1000.0} :last-dates {1 "2020-06-01" 2 "2020-01-01" 3 "2018-01-01"}}]
+    (testing "a fixed start without debut-below"
+      (is (= 1500.0 (elo/debut-rating {} state "2020-12-01"))))
+    (testing "below the average of fighters active in the last year; fighter 3 is not active"
+      (is (= 1500.0 (elo/debut-rating {:debut-below 200.0} state "2020-12-01"))))
+    (testing "an empty pool falls back to 1500"
+      (is (= 1500.0 (elo/debut-rating {:debut-below 200.0} {:ratings {} :last-dates {}} "1993-11-12"))))))
