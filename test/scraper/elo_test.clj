@@ -42,3 +42,15 @@
       (is (close? 2984.0 (+ (ratings 2) (ratings 3)))))
     (testing "a no contest changes nothing"
       (is (= {1 1 2 2 3 1} fights)))))
+
+(deftest score-test
+  (let [ufc    "Ultimate Fighting Championship"
+        fights [{:fight-id 1 :date "2016-01-01" :organization ufc :red-id 1 :blue-id 2 :winner-id 1 :red-outcome "Win" :method "KO/TKO"}
+                {:fight-id 2 :date "2019-01-01" :organization ufc :red-id 1 :blue-id 3 :winner-id 1 :red-outcome "Win" :method "Decision - Unanimous"}
+                {:fight-id 3 :date "2019-02-01" :organization ufc :red-id 3 :blue-id 2 :winner-id 2 :red-outcome "Loss" :method "Submission"}]]
+    (testing "only fights of the period are scored, with ratings from all earlier fights"
+      (is (= 2 (:fights (elo/score {:k 32.0} fights :validation))))
+      (testing "fighter 1 won before and is the right favourite; fighter 3 lost less points than 2 and is the wrong one"
+        (is (= 0.5 (:accuracy (elo/score {:k 32.0} fights :validation))))))
+    (testing "the grid is sorted by validation accuracy"
+      (is (apply >= (map :accuracy (elo/tune fights)))))))

@@ -40,3 +40,22 @@
    :accuracy (rounded (accuracy ps ys))
    :log-loss (rounded (log-loss ps ys))
    :brier    (rounded (brier ps ys))})
+
+(defn favorite
+  [p y]
+  (if (>= p 0.5) [p y] [(- 1.0 p) (- 1.0 y)]))
+
+(defn bucket
+  [p]
+  (min 0.9 (/ (Math/floor (* 10.0 p)) 10.0)))
+
+(defn calibration
+  [ps ys]
+  (->> (map favorite ps ys)
+       (group-by (comp bucket first))
+       (sort-by key)
+       (map (fn [[b pairs]]
+              {:chance    (str (Math/round (* 100 b)) "%+")
+               :fights    (count pairs)
+               :predicted (rounded (mean (map first pairs)))
+               :won       (rounded (mean (map second pairs)))}))))

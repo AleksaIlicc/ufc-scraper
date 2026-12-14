@@ -7,6 +7,8 @@
             [scraper.clean :as clean]
             [scraper.crawl :as crawl]
             [scraper.dataset :as dataset]
+            [scraper.elo :as elo]
+            [scraper.metrics :as metrics]
             [scraper.parse :as parse]
             [scraper.task :as task]))
 
@@ -120,11 +122,29 @@
     (println "Rates counted on the training years:" (update-vals train-rates #(/ (Math/round (* 1000.0 %)) 1000.0)))
     (pprint/print-table [:period :baseline :fights :accuracy :log-loss :brier] rows)))
 
+(defn print-elo
+  []
+  (let [{:keys [fights fighter-fights]} (dataset/build archive/events-dir archive/fights-dir)
+        fights (elo/with-outcomes fights fighter-fights)
+        tuned  (elo/tune fights)
+        best   (select-keys (first tuned) (keys elo/default-opts))
+        rows   (filter #(= :validation (task/period %)) (task/examples (:fights-rated (elo/rate best fights))))]
+    (println "Elo settings, the most accurate on validation first")
+    (pprint/print-table [:k :finish-k :new-k :accuracy :log-loss :brier] (take 6 tuned))
+    (println "\nChosen" best)
+    (pprint/print-table [:period :elo :fights :accuracy :log-loss :brier]
+                        (for [period [:validation :test]
+                              [label opts] [["k = 32" {:k 32.0}] ["chosen" best]]]
+                          (merge {:period period :elo label} (elo/score opts fights period))))
+    (println "\nCalibration of the chosen Elo on validation")
+    (pprint/print-table (metrics/calibration (map elo/red-chance rows) (map task/red-won rows)))))
+
 (defn -main [& [from to]]
   (cond
     (= "fights" from)  (print-fights)
     (= "dataset" from) (print-dataset)
     (= "task" from)    (print-task)
     (= "baselines" from) (print-baselines)
+    (= "elo" from)     (print-elo)
     to                (print-events (parse-long from) (parse-long to))
     :else             (print-event (if from (parse-long from) default-event-id))))

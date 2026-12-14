@@ -1,4 +1,6 @@
-(ns scraper.elo)
+(ns scraper.elo
+  (:require [scraper.metrics :as metrics]
+            [scraper.task :as task]))
 
 (def initial-rating 1500.0)
 
@@ -50,3 +52,20 @@
 (defn red-chance
   [{:keys [red-elo blue-elo]}]
   (expected red-elo blue-elo))
+
+(def grid
+  (for [k        [32.0 64.0 96.0 128.0 192.0 256.0 384.0 512.0]
+        finish-k [1.0 1.5]
+        new-k    [1.0 2.0]]
+    {:k k :finish-k finish-k :new-k new-k :new-fights 5}))
+
+(defn score
+  [opts fights period]
+  (let [rows (filter #(= period (task/period %)) (task/examples (:fights-rated (rate opts fights))))]
+    (metrics/summary (map red-chance rows) (map task/red-won rows))))
+
+(defn tune
+  [fights]
+  (->> grid
+       (map #(merge % (score % fights :validation)))
+       (sort-by (comp - :accuracy))))
