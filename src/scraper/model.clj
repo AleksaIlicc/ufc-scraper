@@ -36,4 +36,8 @@
                               :let   [rows (parts period)]
                               [label chances] [["elo" (map elo/red-chance rows)] ["logistic" (predict weights rows)]]]
                           (merge {:period period :model label}
-                                 (metrics/summary chances (map task/red-won rows)))))))
+                                 (metrics/summary chances (map task/red-won rows)))))
+    (doseq [[label chances] [["elo" #(map elo/red-chance %)] ["logistic regression" #(predict weights %)]]]
+      (let [rows (:validation parts)]
+        (println "\nCalibration of" label "on validation")
+        (pprint/print-table (metrics/calibration (chances rows) (map task/red-won rows)))))))
