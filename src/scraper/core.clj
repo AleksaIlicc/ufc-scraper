@@ -148,5 +148,6 @@
     (= "task" from)    (print-task)
     (= "baselines" from) (print-baselines)
     (= "elo" from)     (print-elo)
+    (= "model" from)   ((requiring-resolve 'scraper.model/print-model))
     to                (print-events (parse-long from) (parse-long to))
     :else             (print-event (if from (parse-long from) default-event-id))))
