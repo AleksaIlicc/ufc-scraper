@@ -30,6 +30,12 @@
    (row 3 2 "Win" (stats 60 120 1 200))
    (row 3 1 "Loss" (stats 40 100 0 10))])
 
+(def data
+  {:fighter-fights (mapv #(assoc % :age ({1 25 2 30} (:fighter-id %))) fighter-fights)
+   :fighters       [{:fighter-id 1 :height 70.0 :reach 72.0}
+                    {:fighter-id 2 :height 72.0}
+                    {:fighter-id 3 :height 68.0 :reach 70.0}]})
+
 (deftest next-streak-test
   (is (= [1 2 -1 -2 0] (rest (reductions features/next-streak 0 ["Win" "Win" "Loss" "Loss" "Draw"])))))
 
@@ -49,7 +55,7 @@
              (features/add-stats features/empty-history {} {} {:duration 300}))))))
 
 (deftest add-features-test
-  (let [[first-fight second-fight third-fight] (features/add-features fights fighter-fights)
+  (let [[first-fight second-fight third-fight] (features/add-features fights data)
         debut  (:red-features first-fight)
         second (:red-features second-fight)
         third  (:blue-features third-fight)]
@@ -69,3 +75,42 @@
     (testing "a loss by submission shows up in the following fight"
       (is (= -1.0 (:streak third)))
       (is (= (/ 1.0 3.0) (:sub-losses third))))))
+
+(deftest body-features-test
+  (let [[first-fight second-fight] (features/add-features fights data)]
+    (is (= {:age 25.0 :height 70.0 :reach 72.0}
+           (select-keys (:red-features first-fight) [:age :height :reach])))
+    (testing "a missing reach is estimated from height"
+      (is (= 74.0 (:reach (:blue-features first-fight)))))
+    (testing "a missing age gets the average of the training years"
+      (is (= (/ (+ 25 30 25 30 25) 5.0) (:age (:blue-features second-fight)))))))
+
+(def later
+  [(fight 4 "2019-01-01" 1 3 "KO/TKO" 60)
+   (fight 5 "2020-01-01" 2 3 "Submission" 200)])
+
+(def later-rows
+  [(row 4 1 "Win" (stats 30 40 1 20))
+   (row 4 3 "Loss" (stats 5 30 0 0))
+   (row 5 2 "Win" (stats 10 20 1 50))
+   (row 5 3 "Loss" (stats 8 20 0 0))])
+
+(defn features-of
+  [fights rows]
+  (mapv (juxt :red-features :blue-features)
+        (features/add-features fights (update data :fighter-fights into rows))))
+
+(deftest leak-test
+  (let [all     (into fights later)
+        before  (features-of all later-rows)
+        flipped (mapv #(if (= 4 (:fight-id %))
+                         (assoc % :outcome ({"Win" "Loss" "Loss" "Win"} (:outcome %)) :sig-strikes-landed 1)
+                         %)
+                      later-rows)
+        changed (features-of (assoc-in all [3 :method] "Submission") flipped)]
+    (testing "the result and stats of a fight are not in its own features or earlier ones"
+      (is (= (take 4 before) (take 4 changed))))
+    (testing "they reach the following fight"
+      (is (not= (nth before 4) (nth changed 4))))
+    (testing "later fights change nothing before them"
+      (is (= (take 4 before) (features-of (vec (take 4 all)) (take 4 later-rows)))))))

@@ -1,5 +1,6 @@
 (ns scraper.features
-  (:require [scraper.task :as task])
+  (:require [scraper.metrics :as metrics]
+            [scraper.task :as task])
   (:import (java.time LocalDate)
            (java.time.temporal ChronoUnit)))
 
@@ -23,7 +24,7 @@
    :control-seconds 0 :control 0 :controlled 0})
 
 (def feature-keys
-  [:elo :experience :win-rate :streak :debut :layoff
+  [:elo :experience :win-rate :streak :debut :layoff :age :height :reach
    :ko-wins :sub-wins :ko-losses :sub-losses
    :sig-landed-pm :sig-absorbed-pm :sig-accuracy :sig-defense
    :td-pm :td-accuracy :td-defense :sub-attempts-pm
@@ -99,6 +100,41 @@
   [a b]
   (if (pos? b) (/ a (double b)) 0.0))
 
+(defn reach-line
+  [profiles]
+  (let [both   (filter #(and (:height %) (:reach %)) profiles)
+        height (or (metrics/mean (map :height both)) 0.0)
+        reach  (or (metrics/mean (map :reach both)) 0.0)
+        slope  (ratio (reduce + (map #(* (- (:height %) height) (- (:reach %) reach)) both))
+                      (reduce + (map #(Math/pow (- (:height %) height) 2) both)))]
+    [(- reach (* slope height)) slope]))
+
+(defn body-priors
+  [fights rows profiles]
+  (let [train (filter #(= :train (task/period %)) fights)
+        ids   (distinct (mapcat (juxt :red-id :blue-id) train))
+        known (keep profiles ids)]
+    {:age        (metrics/mean (keep (comp :age rows)
+                                     (mapcat (fn [{:keys [fight-id red-id blue-id]}]
+                                               [[fight-id red-id] [fight-id blue-id]])
+                                             train)))
+     :height     (metrics/mean (keep :height known))
+     :reach      (metrics/mean (keep :reach known))
+     :reach-line (reach-line known)}))
+
+(defn estimated-reach
+  [{:keys [height reach]} priors]
+  (let [[base slope] (:reach-line priors)]
+    (cond reach  reach
+          height (+ base (* slope height))
+          :else  (:reach priors))))
+
+(defn body-features
+  [{:keys [age]} {:keys [height] :as profile} priors]
+  {:age    (double (or age (:age priors)))
+   :height (double (or height (:height priors)))
+   :reach  (double (estimated-reach profile priors))})
+
 (defn priors
   [fights rows]
   (let [totals  (reduce (fn [h {:keys [fight-id red-id blue-id] :as fight}]
@@ -149,9 +185,13 @@
      :controlled      (shrink (:controlled history) control (:control-share priors) prior-control)}))
 
 (defn add-features
-  [fights fighter-fights]
-  (let [rows   (into {} (map (juxt (juxt :fight-id :fighter-id) identity)) fighter-fights)
-        priors (priors fights rows)
+  [fights {:keys [fighter-fights fighters]}]
+  (let [rows     (into {} (map (juxt (juxt :fight-id :fighter-id) identity)) fighter-fights)
+        profiles (into {} (map (juxt :fighter-id identity)) fighters)
+        priors   (merge (priors fights rows) (body-priors fights rows profiles))
+        features (fn [history rating id row fight]
+                   (merge (fighter-features history rating fight priors)
+                          (body-features row (profiles id) priors)))
         step   (fn [{:keys [histories] :as state} {:keys [fight-id red-id blue-id red-elo blue-elo] :as fight}]
                  (let [red      (get histories red-id empty-history)
                        blue     (get histories blue-id empty-history)
@@ -159,8 +199,8 @@
                        blue-row (rows [fight-id blue-id])]
                    (-> state
                        (update :fights conj (assoc fight
-                                                   :red-features (fighter-features red red-elo fight priors)
-                                                   :blue-features (fighter-features blue blue-elo fight priors)))
+                                                   :red-features (features red red-elo red-id red-row fight)
+                                                   :blue-features (features blue blue-elo blue-id blue-row fight)))
                        (assoc-in [:histories red-id] (add-fight red red-row blue-row fight))
                        (assoc-in [:histories blue-id] (add-fight blue blue-row red-row fight)))))]
     (:fights (reduce step {:fights [] :histories {}} fights))))
